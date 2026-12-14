@@ -1,6 +1,5 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 
@@ -10,30 +9,10 @@ export default defineConfig(() => {
   return {
     base: '/',
     build: {
-      outDir: 'build',
+      outDir: 'dist',
       emptyOutDir: true,
     },
-    plugins: [
-      react(),
-      tailwindcss(),
-      // Mirrors the clean Vite production bundle from build/ (Liara React platform)
-      // to dist/ (standard Vite / preview compatibility).
-      {
-        name: 'sync-build-and-dist-outputs',
-        apply: 'build',
-        closeBundle(error?: Error): void {
-          if (error) {
-            return;
-          }
-          const buildDir = path.resolve(rootDir, 'build');
-          const distDir = path.resolve(rootDir, 'dist');
-          if (fs.existsSync(buildDir)) {
-            fs.rmSync(distDir, {recursive: true, force: true});
-            fs.cpSync(buildDir, distDir, {recursive: true, force: true});
-          }
-        },
-      },
-    ],
+    plugins: [react(), tailwindcss()],
     resolve: {
       alias: {
         '@': path.resolve(rootDir, '.'),
