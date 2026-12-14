@@ -77,6 +77,18 @@ export const LoginView: React.FC<LoginViewProps> = ({
     return () => window.clearInterval(id);
   }, [otpTimer]);
 
+  useEffect(() => {
+    if (!forgotOpen && !mapModalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setForgotOpen(false);
+        setMapModalOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [forgotOpen, mapModalOpen]);
+
   const normalizedLoginPhone = toEnglishDigits(phone).replace(/\s|-/g, '');
   const loginPhoneValid = isValidIranMobile(normalizedLoginPhone);
 
@@ -116,9 +128,23 @@ export const LoginView: React.FC<LoginViewProps> = ({
     }
 
     if (role === 'player') {
-      const matched = players.find((p) => p.phone === normalizedLoginPhone) || players[0];
-      onNotify('success', `خوش آمدید، ${matched.fullName}`, 'ورود به پنل اختصاصی بازیکن با موفقیت انجام شد.');
-      onLoginSuccess('player', matched.id);
+      const exactMatch = players.find((p) => p.phone === normalizedLoginPhone);
+      if (exactMatch) {
+        onNotify(
+          'success',
+          `خوش آمدید، ${exactMatch.fullName}`,
+          'ورود به پنل اختصاصی بازیکن با موفقیت انجام شد.'
+        );
+        onLoginSuccess('player', exactMatch.id);
+      } else {
+        const samplePlayer = players[0];
+        onNotify(
+          'info',
+          `ورود در حالت دمو با حساب ${samplePlayer.fullName}`,
+          'این شماره در لیست نمونه نبود؛ برای ثبت شماره جدید می‌توانید از تب «ثبت‌نام بازیکن جدید» استفاده کنید.'
+        );
+        onLoginSuccess('player', samplePlayer.id);
+      }
     } else if (role === 'coach') {
       onNotify('success', 'ورود موفق به پنل کادر فنی', 'به داشبورد مدیریت تمرین و استعدادیابی خوش آمدید.');
       onLoginSuccess('coach');
@@ -695,8 +721,12 @@ export const LoginView: React.FC<LoginViewProps> = ({
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 dark:bg-black/75 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
+          onClick={() => setForgotOpen(false)}
         >
-          <div className="glass-panel rounded-2xl max-w-md w-full p-6 relative">
+          <div
+            className="glass-panel rounded-2xl max-w-md w-full p-6 relative"
+            onClick={(e) => e.stopPropagation()}
+          >
             <button
               type="button"
               onClick={() => setForgotOpen(false)}
@@ -798,8 +828,12 @@ export const LoginView: React.FC<LoginViewProps> = ({
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 dark:bg-black/75 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
+          onClick={() => setMapModalOpen(false)}
         >
-          <div className="glass-panel rounded-2xl max-w-xl w-full p-6 relative">
+          <div
+            className="glass-panel rounded-2xl max-w-xl w-full p-6 relative"
+            onClick={(e) => e.stopPropagation()}
+          >
             <button
               type="button"
               onClick={() => setMapModalOpen(false)}

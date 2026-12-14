@@ -33,6 +33,20 @@ export const ScoutingDrawer: React.FC<ScoutingDrawerProps> = ({
     setCoachName(defaultCoachName);
   }, [defaultCoachName]);
 
+  useEffect(() => {
+    setContent('');
+    setCategory('فنی و تاکتیکی');
+  }, [player?.id]);
+
+  useEffect(() => {
+    if (!player) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [player, onClose]);
+
   if (!player) return null;
 
   const playerNotes = notes.filter((n) => n.playerId === player.id);

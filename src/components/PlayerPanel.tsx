@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   FileText,
   Download,
@@ -121,13 +121,36 @@ export const PlayerPanel: React.FC<PlayerPanelProps> = ({
     setEditProfileOpen(true);
   };
 
+  useEffect(() => {
+    if (!editProfileOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setEditProfileOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [editProfileOpen]);
+
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
     const ageNum = Number(toEnglishDigits(editAge));
     const heightNum = Number(toEnglishDigits(editHeight));
     const weightNum = Number(toEnglishDigits(editWeight));
-    if (!ageNum || !heightNum || !weightNum) {
-      onNotify('error', 'مقادیر نامعتبر است', 'لطفاً سن، قد و وزن را با اعداد صحیح وارد کنید.');
+    if (
+      !Number.isFinite(ageNum) ||
+      ageNum < 5 ||
+      ageNum > 35 ||
+      !Number.isFinite(heightNum) ||
+      heightNum < 100 ||
+      heightNum > 220 ||
+      !Number.isFinite(weightNum) ||
+      weightNum < 18 ||
+      weightNum > 130
+    ) {
+      onNotify(
+        'error',
+        'مقادیر واردشده خارج از بازه مجاز است',
+        'سن (۵ تا ۳۵ سال)، قد (۱۰۰ تا ۲۲۰ سانتی‌متر) و وزن (۱۸ تا ۱۳۰ کیلوگرم) را به‌درستی وارد کنید.'
+      );
       return;
     }
     onUpdateProfile(player.id, {
@@ -329,7 +352,9 @@ export const PlayerPanel: React.FC<PlayerPanelProps> = ({
             <span>
               درصد حضور:{' '}
               <strong className="text-emerald-600 dark:text-[#10B981] font-black">
-                {toPersianDigits(attendanceStats.attendanceRate)}٪
+                {attendanceStats.hasRecords
+                  ? `${toPersianDigits(attendanceStats.attendanceRate)}٪`
+                  : 'ثبت نشده'}
               </strong>
             </span>
             <span className="text-slate-300 dark:text-white/20">/</span>

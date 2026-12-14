@@ -1,13 +1,15 @@
 import { AppState } from '../types';
+import heroPortraitImg from '../assets/images/hazbavi_defender_hero_1797278405065.jpg';
+import trainingFacilityImg from '../assets/images/ahvaz_training_pitch_1797278403173.jpg';
 
 /**
- * تصاویر برند آکادمی حزباوی (قابل جایگزینی آسان با لینک یا مسیر تصویر دلخواه)
+ * تصاویر برند آکادمی حزباوی (قابل جایگزینی آسان با لینک یا فایل تصویر دلخواه)
  */
 export const ACADEMY_MEDIA = {
   // تصویر پرتره/ورزشی اصلی با تگ نظارت مستقیم محمدامین حزباوی
-  heroPortraitUrl: '/src/assets/images/hazbavi_defender_hero_1797278405065.jpg',
+  heroPortraitUrl: heroPortraitImg,
   // تصویر فضای تمرین و استعدادیابی آکادمی
-  trainingFacilityUrl: '/src/assets/images/ahvaz_training_pitch_1797278403173.jpg',
+  trainingFacilityUrl: trainingFacilityImg,
 };
 
 export const ACADEMY_INFO = {

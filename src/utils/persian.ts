@@ -33,6 +33,16 @@ export function isValidIranMobile(value: string): boolean {
   return /^09\d{9}$/.test(normalized);
 }
 
+export function isValidJalaliDate(value: string): boolean {
+  const normalized = toEnglishDigits(value).trim();
+  const match = /^(\d{4})\/(\d{1,2})\/(\d{1,2})$/.exec(normalized);
+  if (!match) return false;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  return year >= 1390 && year <= 1450 && month >= 1 && month <= 12 && day >= 1 && day <= 31;
+}
+
 export function getAgeGroupLabel(group: AgeGroup): string {
   switch (group) {
     case 'U10':
@@ -74,8 +84,11 @@ export function calculatePlayerAttendance(playerId: string, sessions: Attendance
     else if (status === 'absent') absent += 1;
   }
 
-  const attendanceRate = total === 0 ? 100 : Math.round(((present + late * 0.7) / total) * 100);
-  return { present, late, absent, total, attendanceRate };
+  const hasRecords = total > 0;
+  const attendanceRate = hasRecords
+    ? Math.min(100, Math.max(0, Math.round(((present + late * 0.7) / total) * 100)))
+    : 0;
+  return { present, late, absent, total, attendanceRate, hasRecords };
 }
 
 export function getNowJalaliDate(): string {
@@ -142,7 +155,7 @@ export function exportPlayersToExcelCSV(players: Player[], sessions: AttendanceS
       toPersianDigits(p.heightCm),
       toPersianDigits(p.weightKg),
       toPersianDigits(p.remainingDays),
-      `${toPersianDigits(stats.attendanceRate)}٪`,
+      stats.hasRecords ? `${toPersianDigits(stats.attendanceRate)}٪` : 'ثبت نشده',
       toPersianDigits(stats.present),
       toPersianDigits(stats.late),
       toPersianDigits(stats.absent),

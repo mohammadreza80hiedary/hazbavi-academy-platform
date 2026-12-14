@@ -41,6 +41,7 @@ import {
   getAgeGroupLabel,
   getAgeGroupShortLabel,
   getNowJalaliDate,
+  isValidJalaliDate,
   toEnglishDigits,
   toPersianDigits,
 } from '../utils/persian';
@@ -200,7 +201,8 @@ export const CoachAdminPanel: React.FC<CoachAdminPanelProps> = ({
       return (
         p.fullName.toLowerCase().includes(q) ||
         p.position.toLowerCase().includes(q) ||
-        p.phone.includes(q)
+        p.phone.includes(q) ||
+        String(p.jerseyNumber) === q
       );
     });
   }, [players, ageFilter, searchQuery]);
@@ -219,8 +221,24 @@ export const CoachAdminPanel: React.FC<CoachAdminPanelProps> = ({
 
   const handleCreateSession = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newSessionDate.trim()) {
-      onNotify('warning', 'تاریخ جلسه را وارد کنید', 'تاریخ شمسی جلسه روز زوج الزامی است.');
+    if (!isValidJalaliDate(newSessionDate)) {
+      onNotify(
+        'warning',
+        'فرمت تاریخ شمسی معتبر نیست',
+        'تاریخ را با الگوی استاندارد شمسی مانند ۱۴۰۵/۰۹/۲۸ وارد کنید.'
+      );
+      return;
+    }
+    const formattedDate = toPersianDigits(newSessionDate.trim());
+    const duplicate = sessions.some(
+      (s) => s.dayName === newDayName && toPersianDigits(s.date) === formattedDate
+    );
+    if (duplicate) {
+      onNotify(
+        'warning',
+        'این جلسه قبلاً ثبت شده است',
+        `جلسه ${newDayName} ${formattedDate} در لیست جلسات موجود است.`
+      );
       return;
     }
     const defaultRecords: Record<string, AttendanceStatus> = {};
@@ -230,7 +248,7 @@ export const CoachAdminPanel: React.FC<CoachAdminPanelProps> = ({
     const session: AttendanceSession = {
       id: `sess-${Date.now()}`,
       dayName: newDayName,
-      date: toPersianDigits(newSessionDate.trim()),
+      date: formattedDate,
       title: newSessionTitle.trim() || 'جلسه تمرینی رسمی',
       records: defaultRecords,
     };
@@ -892,7 +910,9 @@ export const CoachAdminPanel: React.FC<CoachAdminPanelProps> = ({
                             </td>
                             <td className="py-3.5 px-3 whitespace-nowrap tabular-nums">
                               <p className="font-bold text-emerald-600 dark:text-[#10B981]">
-                                {toPersianDigits(stats.attendanceRate)}٪ حضور
+                                {stats.hasRecords
+                                  ? `${toPersianDigits(stats.attendanceRate)}٪ حضور`
+                                  : 'بدون جلسه ثبت‌شده'}
                               </p>
                               <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">
                                 غیبت: {toPersianDigits(stats.absent)} · تأخیر:{' '}
@@ -1127,7 +1147,9 @@ export const CoachAdminPanel: React.FC<CoachAdminPanelProps> = ({
                             </td>
                             <td className="py-3.5 px-3 whitespace-nowrap tabular-nums">
                               <span className="text-emerald-600 dark:text-[#10B981] font-bold">
-                                {toPersianDigits(stats.attendanceRate)}٪
+                                {stats.hasRecords
+                                  ? `${toPersianDigits(stats.attendanceRate)}٪`
+                                  : 'ثبت نشده'}
                               </span>
                               <span className="text-slate-300 dark:text-zinc-500 mx-1.5">·</span>
                               <span className="text-slate-600 dark:text-zinc-300">

@@ -40,13 +40,28 @@ function loadSavedState(): AppState {
     if (!raw) return createInitialState();
     const parsed = JSON.parse(raw) as Partial<AppState>;
     const fallback = createInitialState();
+    const validViews: ActiveView[] = ['login', 'player', 'coach', 'admin'];
+    const players =
+      Array.isArray(parsed.players) && parsed.players.length > 0
+        ? parsed.players
+        : fallback.players;
+    const activeView = validViews.includes(parsed.activeView as ActiveView)
+      ? (parsed.activeView as ActiveView)
+      : fallback.activeView;
+    const activePlayerId = players.some((p) => p.id === parsed.activePlayerId)
+      ? (parsed.activePlayerId as string)
+      : players[0].id;
+
     return {
       ...fallback,
       ...parsed,
-      players:
-        Array.isArray(parsed.players) && parsed.players.length > 0
-          ? parsed.players
-          : fallback.players,
+      activeView,
+      activePlayerId,
+      impersonatedFrom:
+        parsed.impersonatedFrom === 'coach' || parsed.impersonatedFrom === 'admin'
+          ? parsed.impersonatedFrom
+          : null,
+      players,
       sessions:
         Array.isArray(parsed.sessions) && parsed.sessions.length > 0
           ? parsed.sessions
@@ -134,15 +149,20 @@ export default function App() {
 
   const handleResetDemo = () => {
     const fresh = createInitialState();
-    setAppState((prev) => ({
-      ...fresh,
-      activeView: prev.activeView,
-    }));
-    try {
-      window.localStorage.removeItem(STORAGE_KEY);
-    } catch {
-      // ignore
-    }
+    setAppState((prev) => {
+      const next: AppState = {
+        ...fresh,
+        activeView: prev.activeView,
+        activePlayerId: fresh.activePlayerId,
+        impersonatedFrom: null,
+      };
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
     notify(
       'info',
       'داده‌های دمو بازنشانی شدند',
@@ -309,26 +329,31 @@ export default function App() {
     const targetPlayer = appState.players.find((p) => p.id === targetInvoice.playerId);
     const settledDate = getNowJalaliDate();
 
-    setAppState((prev) => ({
-      ...prev,
-      invoices: prev.invoices.map((inv) =>
-        inv.id === invoiceId ? { ...inv, status: 'paid', settledAt: settledDate } : inv
-      ),
-      players: prev.players.map((p) => {
-        if (p.id !== targetInvoice.playerId) return p;
-        const nextRemaining = p.remainingDays + targetInvoice.daysAdded;
-        const nextTotal = Math.max(p.totalPeriodDays, nextRemaining);
-        return {
-          ...p,
-          remainingDays: nextRemaining,
-          totalPeriodDays: nextTotal,
-          periodLabel:
-            targetInvoice.periodType === 'weekly'
-              ? 'دوره هفتگی شارژشده'
-              : 'دوره ماهانه شارژشده',
-        };
-      }),
-    }));
+    setAppState((prev) => {
+      const liveInvoice = prev.invoices.find((inv) => inv.id === invoiceId);
+      if (!liveInvoice || liveInvoice.status === 'paid') return prev;
+
+      return {
+        ...prev,
+        invoices: prev.invoices.map((inv) =>
+          inv.id === invoiceId ? { ...inv, status: 'paid', settledAt: settledDate } : inv
+        ),
+        players: prev.players.map((p) => {
+          if (p.id !== liveInvoice.playerId) return p;
+          const nextRemaining = Math.max(0, p.remainingDays) + liveInvoice.daysAdded;
+          const nextTotal = Math.max(p.totalPeriodDays, nextRemaining, liveInvoice.daysAdded);
+          return {
+            ...p,
+            remainingDays: nextRemaining,
+            totalPeriodDays: nextTotal,
+            periodLabel:
+              liveInvoice.periodType === 'weekly'
+                ? 'دوره هفتگی شارژشده'
+                : 'دوره ماهانه شارژشده',
+          };
+        }),
+      };
+    });
 
     notify(
       'success',
