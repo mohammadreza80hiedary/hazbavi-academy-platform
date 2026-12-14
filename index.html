@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fa" dir="rtl" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>آکادمی تخصصی فوتبال محمدامین حزباوی (اهواز) — سامانه هوشمند مدیریت</title>
+    <meta
+      name="description"
+      content="سامانه جامع مدیریت آکادمی تخصصی فوتبال محمدامین حزباوی اهواز — مدیریت بازیکنان، حضور و غیاب روزهای زوج، پرونده استعدادیابی، شهریه و گزارش مصدومیت."
+    />
+    <meta property="og:title" content="آکادمی تخصصی فوتبال محمدامین حزباوی (اهواز)" />
+    <meta
+      property="og:description"
+      content="آموزش تخصصی فوتبال طبق استانداردهای روز دنیا | استعدادیابی و معرفی بازیکنان مستعد به لیگ برتر | اهواز، سلطان منش، مجموعه ۱۶ هکتاری"
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;900&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('hazbavi_academy_theme');
+          if (saved === 'light') {
+            document.documentElement.classList.remove('dark');
+          } else {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
+  </head>
+  <body class="bg-[#F8FAFC] dark:bg-[#07080A] text-slate-900 dark:text-[#F3F4F6] antialiased selection:bg-[#F5B800]/30 selection:text-slate-900 dark:selection:text-[#FFD43B] transition-colors duration-200">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

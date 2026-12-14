@@ -1,0 +1,123 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Vazirmatn", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --color-obsidian: #07080A;
+  --color-obsidian-light: #11141B;
+  --color-panel: #161922;
+  --color-gold: #F5B800;
+  --color-gold-bright: #FFD43B;
+}
+
+:root {
+  --surface-canvas-bg:
+    radial-gradient(ellipse 80% 50% at 15% 0%, rgba(234, 179, 8, 0.11), transparent 58%),
+    radial-gradient(ellipse 65% 45% at 88% 100%, rgba(245, 158, 11, 0.08), transparent 55%),
+    linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 55%, #F1F5F9 100%);
+  --panel-bg: rgba(255, 255, 255, 0.94);
+  --panel-border: rgba(202, 138, 4, 0.22);
+  --panel-shadow: 0 18px 40px -24px rgba(15, 23, 42, 0.14), 0 4px 12px -6px rgba(15, 23, 42, 0.06);
+  --frame-border: rgba(234, 179, 8, 0.55);
+  --frame-shadow: 0 18px 36px -18px rgba(15, 23, 42, 0.2), 0 0 28px -12px rgba(234, 179, 8, 0.25);
+  --pitch-grid: rgba(202, 138, 4, 0.075);
+  --scroll-track: #F1F5F9;
+  --scroll-thumb: rgba(202, 138, 4, 0.35);
+  --scroll-thumb-hover: rgba(202, 138, 4, 0.6);
+}
+
+.dark {
+  --surface-canvas-bg:
+    radial-gradient(ellipse 80% 50% at 15% 0%, rgba(245, 184, 0, 0.065), transparent 60%),
+    radial-gradient(ellipse 60% 40% at 85% 100%, rgba(245, 184, 0, 0.045), transparent 55%),
+    linear-gradient(180deg, #07080A 0%, #0D1017 50%, #11141B 100%);
+  --panel-bg: rgba(22, 25, 34, 0.86);
+  --panel-border: rgba(245, 184, 0, 0.16);
+  --panel-shadow: 0 20px 45px -20px rgba(0, 0, 0, 0.78);
+  --frame-border: rgba(245, 184, 0, 0.36);
+  --frame-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.85), 0 0 36px -14px rgba(245, 184, 0, 0.26);
+  --pitch-grid: rgba(245, 184, 0, 0.045);
+  --scroll-track: #0B0D12;
+  --scroll-thumb: rgba(245, 184, 0, 0.24);
+  --scroll-thumb-hover: rgba(245, 184, 0, 0.45);
+}
+
+@layer base {
+  html {
+    font-family: "Vazirmatn", system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: var(--surface-canvas-bg);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  button,
+  [role="button"] {
+    cursor: pointer;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #EAB308;
+    outline-offset: 2px;
+  }
+}
+
+.glass-panel {
+  background: var(--panel-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--panel-border);
+  box-shadow: var(--panel-shadow);
+}
+
+.gold-glow-frame {
+  border: 1.5px solid var(--frame-border);
+  box-shadow: var(--frame-shadow);
+}
+
+.tactical-pitch-bg {
+  background-image:
+    linear-gradient(to right, var(--pitch-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--pitch-grid) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--scroll-track);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--scroll-thumb);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scroll-thumb-hover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
