@@ -1,4 +1,5 @@
 {
   "platform": "react",
-  "app": "hazbavi-academy"
+  "app": "hazbavi-academy",
+  "port": 80
 }

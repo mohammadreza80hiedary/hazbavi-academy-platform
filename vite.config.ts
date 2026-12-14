@@ -8,29 +8,28 @@ const rootDir = import.meta.dirname;
 
 export default defineConfig(() => {
   return {
+    base: '/',
+    build: {
+      outDir: 'build',
+      emptyOutDir: true,
+    },
     plugins: [
       react(),
       tailwindcss(),
-      // Copies unbundled src/assets into dist/ and mirrors dist/ into build/
-      // so both Vite default (dist/) and Liara React platform (build/) serve
-      // the complete compiled production bundle cleanly.
+      // Mirrors the clean Vite production bundle from build/ (Liara React platform)
+      // to dist/ (standard Vite / preview compatibility).
       {
-        name: 'copy-unbundled-src-assets-and-liara-build',
+        name: 'sync-build-and-dist-outputs',
         apply: 'build',
         closeBundle(error?: Error): void {
           if (error) {
             return;
           }
-          const distDir = path.resolve(rootDir, 'dist');
           const buildDir = path.resolve(rootDir, 'build');
-          const srcAssets = path.resolve(rootDir, 'src/assets');
-          const distAssets = path.resolve(distDir, 'src/assets');
-          if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
-            fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
-          }
-          if (fs.existsSync(distDir)) {
-            fs.rmSync(buildDir, {recursive: true, force: true});
-            fs.cpSync(distDir, buildDir, {recursive: true, force: true});
+          const distDir = path.resolve(rootDir, 'dist');
+          if (fs.existsSync(buildDir)) {
+            fs.rmSync(distDir, {recursive: true, force: true});
+            fs.cpSync(buildDir, distDir, {recursive: true, force: true});
           }
         },
       },
