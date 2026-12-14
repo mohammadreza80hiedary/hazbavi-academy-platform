@@ -1,7 +1,4 @@
 {
-  "platform": "react",
-  "app": "hazbavi-academy",
-  "react": {
-    "buildOutput": "dist"
-  }
+  "platform": "static",
+  "app": "hazbavi-academy"
 }
